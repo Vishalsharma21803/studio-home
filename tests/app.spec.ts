@@ -47,8 +47,26 @@ test("someone with two apps sees two apps everywhere", async ({ page }) => {
   await expect(page.getByText("Finance is not one of your apps")).toBeVisible()
 })
 
-test("home shows today's work from every app, late first", async ({ page }) => {
+test("home opens on my work, from every app", async ({ page }) => {
   await page.goto("/")
+  for (const name of ["Projects", "Clients", "Finance", "Hiring", "Sales"])
+    await expect(page.getByRole("tab", { name })).toContainText(/[1-9]/)
+  const rows = page.locator("main tbody tr")
+  await expect(rows).toHaveCount(6)
+  await page.getByRole("button", { name: "Whole studio" }).click()
+  await expect(rows).toHaveCount(19)
+  await page.reload()
+  await expect(rows).toHaveCount(19)
+  await page.getByRole("button", { name: "Mine" }).click()
+  await expect(rows).toHaveCount(6)
+  // An editor has only their own list, so there is nothing to switch.
+  await page.goto("/?as=dev")
+  await expect(rows).toHaveCount(4)
+  await expect(page.getByRole("button", { name: "Mine" })).toHaveCount(0)
+})
+
+test("the whole studio's work, late first", async ({ page }) => {
+  await page.goto("/?who=studio")
   await expect(
     page.getByText("Marigold Tea call in 10 minutes")
   ).toBeInViewport()
@@ -92,7 +110,7 @@ test("an invoice moves on when its step is done", async ({ page }) => {
 })
 
 test("after Done, the keyboard stays in the list", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/?who=studio")
   await page
     .getByRole("button", { name: "Done: Send Zoya the interview feedback" })
     .press("Enter")
@@ -124,7 +142,7 @@ test("Back restores a search and the tab on Home", async ({ page }) => {
   await page.goBack()
   await expect(page.getByRole("searchbox")).toHaveValue("oakline")
   await expect(page.locator("tbody tr")).toHaveCount(2)
-  await page.goto("/")
+  await page.goto("/?who=studio")
   await page.getByRole("tab", { name: /Finance/ }).click()
   await page.getByRole("link", { name: /^Resend the invoice/ }).click()
   await page.goBack()
@@ -169,6 +187,7 @@ test("who we wait on is clear on the first screen of the client page", async ({
   await page.goto("/clients/marigold")
   const us = region(page, "Waiting on us")
   const them = region(page, "Waiting on the client")
+  await page.evaluate(() => document.fonts.ready)
   const title = (box: typeof us) => box.getByRole("heading", { level: 2 })
   await expect(title(us)).toBeInViewport({ ratio: 1 })
   await expect(title(them)).toBeInViewport({ ratio: 1 })
@@ -280,6 +299,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   for (const path of [
     "/",
     "/?as=dev",
+    "/?who=studio",
     "/projects",
     "/clients",
     "/clients/marigold",

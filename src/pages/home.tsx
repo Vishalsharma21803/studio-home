@@ -15,7 +15,7 @@ import {
 } from "@/lib/moves"
 import { useStudio } from "@/lib/studio"
 import { Alert } from "@/ui/alert"
-import { buttonStyle } from "@/ui/button"
+import { Button, buttonStyle } from "@/ui/button"
 import { Card } from "@/ui/card"
 import { EmptyState } from "@/ui/empty-state"
 import { Tabs } from "@/ui/tabs"
@@ -24,10 +24,21 @@ export function Home() {
   const { viewer, moves, isOpen } = useStudio()
   const [params, setParams] = useSearchParams()
   const tab = params.get("show")
+  const scope =
+    viewer.seesAll && params.get("who") === "studio" ? "studio" : "mine"
+  const set = (key: string, value?: string) =>
+    setParams((old) => {
+      const next = new URLSearchParams(old)
+      if (value) next.set(key, value)
+      else next.delete(key)
+      return next
+    })
   const call = callStartingSoon()
   const showCall = call && isOpen(`${call.id}-call`)
 
-  const todays = needsToday(moves, viewer).filter((move) => !isNextCall(move))
+  const todays = needsToday(moves, viewer, scope).filter(
+    (move) => !isNextCall(move)
+  )
   const picked = viewer.apps.find((id) => id === tab)
   const shown = picked ? todays.filter((move) => move.app === picked) : todays
   const us = shown.filter(onUs)
@@ -36,9 +47,31 @@ export function Home() {
 
   return (
     <>
-      <PageHead title="What needs you today">
+      <PageHead
+        title="What needs you today"
+        aside={
+          viewer.seesAll && (
+            <div role="group" aria-label="Whose work" className="flex gap-1">
+              <Button
+                variant={scope === "mine" ? "outline" : "ghost"}
+                aria-pressed={scope === "mine"}
+                onClick={() => set("who")}
+              >
+                Mine
+              </Button>
+              <Button
+                variant={scope === "studio" ? "outline" : "ghost"}
+                aria-pressed={scope === "studio"}
+                onClick={() => set("who", "studio")}
+              >
+                Whole studio
+              </Button>
+            </div>
+          )
+        }
+      >
         {formatLongDate(today)}.{" "}
-        {viewer.seesAll
+        {scope === "studio"
           ? "The whole studio"
           : `Your work, ${person(viewer.id).name.split(" ")[0]}`}
         : {plural(todays.length, "thing")}, {late} of them late.
@@ -68,7 +101,7 @@ export function Home() {
       <Tabs
         label="Show work from"
         value={picked ?? "all"}
-        onChange={(next) => setParams(next === "all" ? {} : { show: next })}
+        onChange={(next) => set("show", next === "all" ? undefined : next)}
         options={[
           { value: "all", label: "All", count: todays.length },
           ...viewer.apps.map((id) => ({
@@ -97,7 +130,7 @@ export function Home() {
             <Card
               tone="us"
               title="Waiting on us"
-              note="Ours to do today"
+              note={scope === "mine" ? "Yours to do today" : "Ours to do today"}
               aside={<Count>{us.length}</Count>}
               flush
             >
@@ -108,7 +141,11 @@ export function Home() {
             <Card
               tone="client"
               title="Waiting on others"
-              note="Due by today, so chase them"
+              note={
+                scope === "mine"
+                  ? "Due by today, so yours to chase"
+                  : "Due by today, so chase them"
+              }
               aside={<Count>{them.length}</Count>}
               flush
             >

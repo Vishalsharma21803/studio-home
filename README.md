@@ -14,7 +14,7 @@ Orange always means waiting on us. Blue always means waiting on them. The words 
 
 | Page | Address | What it does |
 |---|---|---|
-| Home | `/` | What is late or due today, from all five apps. The next call comes first. |
+| Home | `/` | What is late or due today for you, from all five apps. The next call comes first. The studio head can switch to the whole studio. |
 | Before the client call | `/clients/marigold` | The last thing they said, then what waits on us and on them, then projects, money, sales and hiring. |
 | Someone with two apps | `/?as=dev` | An editor with Projects and Clients. Or use "Viewing as" in the header. |
 | Design system | `/design-system` | Colours, type, spacing and 8 components. |
@@ -22,6 +22,7 @@ Orange always means waiting on us. Blue always means waiting on them. The words 
 ## Choices
 
 - **Two apps is not five apps with locks.** The other three disappear from the menu, Home and the client page, and the client page says what is left out. A link to an app you do not have explains why.
+- **Home starts with your own work.** Six things are easier to act on than nineteen. Someone who runs the studio can switch to everyone's.
 - **Home only shows today.** Later work stays in its app. Things waiting on others appear once they are due, because that is when someone should chase.
 - **The client's words come first.** They are the one thing you cannot afford to miss on a call. What waits on us and on them is on the first screen too, on a laptop and a phone.
 - **An overdue invoice can be our fault.** Oakline has not paid because we forgot a PO number, so it sits under "Waiting on us".

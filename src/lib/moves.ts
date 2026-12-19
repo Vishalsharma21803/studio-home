@@ -133,7 +133,7 @@ export const openMoves = (done: string[]) =>
 export type Viewer = {
   id: string
   apps: AppId[]
-  /** Sees everyone's work on Home, not only their own. */
+  /** May also look at everyone's work on Home, not only their own. */
   seesAll: boolean
 }
 
@@ -157,10 +157,18 @@ export const withClient = (moves: OpenMove[], clientId: string) =>
 export const isNextCall = (move: OpenMove) =>
   move.id === `${callStartingSoon()?.id}-call`
 
-/** Late or due today, in their apps and (unless they run the studio) theirs. */
-export const needsToday = (moves: OpenMove[], viewer: Viewer) =>
+export type Scope = "mine" | "studio"
+
+/** Late or due today, in their apps. Their own, unless they ask for all. */
+export const needsToday = (
+  moves: OpenMove[],
+  viewer: Viewer,
+  scope: Scope = "mine"
+) =>
   inTheirApps(moves, viewer).filter(
-    (move) => move.due <= today && (viewer.seesAll || move.owner === viewer.id)
+    (move) =>
+      move.due <= today &&
+      (move.owner === viewer.id || (scope === "studio" && viewer.seesAll))
   )
 
 export const isLate = (move: { due: string }) => move.due < today

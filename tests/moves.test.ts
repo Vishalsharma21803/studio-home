@@ -51,15 +51,23 @@ test("messages are stored newest first", () => {
 })
 
 test("home covers all five apps, and only what is due by today", () => {
-  const moves = needsToday(allMoves, head)
+  const moves = needsToday(allMoves, head, "studio")
   assert.deepEqual(new Set(moves.map((move) => move.app)), new Set(head.apps))
   assert.ok(moves.every((move) => move.due <= "2026-11-20"))
   assert.equal(moves.filter(onUs).length, 12)
   assert.equal(moves.filter((move) => !onUs(move)).length, 8)
 })
 
+test("the studio head's own list is short and still spans all five apps", () => {
+  const moves = needsToday(allMoves, head)
+  assert.ok(moves.every((move) => move.owner === "meera"))
+  assert.equal(moves.length, 6)
+  assert.deepEqual(new Set(moves.map((move) => move.app)), new Set(head.apps))
+})
+
 test("the editor only sees their own work in their two apps", () => {
   const moves = needsToday(allMoves, editor)
+  assert.deepEqual(needsToday(allMoves, editor, "studio"), moves)
   assert.equal(moves.length, 4)
   assert.ok(moves.every((move) => move.owner === "dev"))
   assert.ok(inTheirApps(allMoves, editor).every((m) => m.app !== "finance"))
