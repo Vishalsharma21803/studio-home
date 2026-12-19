@@ -13,7 +13,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="grid justify-items-center gap-3 px-4 py-10 text-center">
+    <div className="grid justify-items-center gap-3 px-4 py-8 text-center">
       <span
         aria-hidden
         className="grid size-10 place-items-center rounded-full bg-muted text-soft [&_svg]:size-5"

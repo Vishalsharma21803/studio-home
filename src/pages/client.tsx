@@ -31,7 +31,7 @@ import {
   type AppId,
 } from "@/lib/moves"
 import { useStudio } from "@/lib/studio"
-import { invoiceStatus } from "@/lib/money"
+import { invoiceStatus, payBy } from "@/lib/money"
 import { buttonStyle } from "@/ui/button"
 import { Card } from "@/ui/card"
 import { Cell, Row, Table } from "@/ui/table"
@@ -51,7 +51,10 @@ function Brief({ client }: { client: Client }) {
   const us = open.filter(onUs)
   const them = open.filter((move) => !onUs(move))
   const last = lastClientMessage(client)
-  const earlier = client.messages.filter((message) => message !== last)
+  // Newest first, so what comes before theirs in the list is our answer to it.
+  const lastIndex = last ? client.messages.indexOf(last) : 0
+  const answer = lastIndex > 0 ? client.messages[0] : undefined
+  const earlier = client.messages.slice(lastIndex + 1)
   const hidden = APPS.filter((a) => !viewer.apps.includes(a.id))
   const unanswered =
     last && needsReply(client) && isOpen(last.id) && isOpen(`${client.id}-call`)
@@ -90,6 +93,14 @@ function Brief({ client }: { client: Client }) {
               <span className="font-semibold text-foreground">{last.name}</span>{" "}
               · {formatWhen(last.at, today)} · {last.channel}
             </p>
+            {answer && (
+              <p className="border-t pt-2">
+                <b className="font-semibold">We answered:</b> “{answer.text}”{" "}
+                <span className="text-soft">
+                  {answer.name} · {formatWhen(answer.at, today)}
+                </span>
+              </p>
+            )}
           </div>
         ) : (
           <p className="text-soft">They have not written to us yet.</p>
@@ -100,7 +111,7 @@ function Brief({ client }: { client: Client }) {
         <Card
           tone="us"
           title="Waiting on us"
-          note="Have an answer ready"
+          note={us.length === 0 ? "Nothing to prepare" : "Have an answer ready"}
           aside={<Count>{us.length}</Count>}
           flush
         >
@@ -111,7 +122,13 @@ function Brief({ client }: { client: Client }) {
         <Card
           tone="client"
           title="Waiting on the client"
-          note={`Ask ${client.name} on the call`}
+          note={
+            them.length === 0
+              ? "Nothing to ask for"
+              : client.call
+                ? `Ask ${client.name} on the call`
+                : "No call booked, so ask by message"
+          }
           aside={<Count>{them.length}</Count>}
           flush
         >
@@ -133,18 +150,32 @@ function Brief({ client }: { client: Client }) {
       <div className="grid items-start gap-4 lg:gap-5 @3xl:grid-cols-[3fr_2fr]">
         <Card title="Earlier messages" flush>
           {earlier.length > 0 ? (
-            <ul>
-              {earlier.map((message) => (
-                <li key={message.id} className="border-t px-4 py-3">
-                  <p>{message.text}</p>
-                  <p className="text-xs text-soft">
-                    <span className="font-semibold">{message.name}</span>
-                    {message.from === "us" && " (us)"} ·{" "}
-                    {formatWhen(message.at, today)} · {message.channel}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <div className="border-t">
+              <Table
+                label="Earlier messages"
+                hideHead
+                columns={[{ label: "Message" }]}
+              >
+                {earlier.map((message) => (
+                  <Row
+                    key={message.id}
+                    title={
+                      message.from === "us"
+                        ? `${message.name} (us)`
+                        : message.name
+                    }
+                    detail={
+                      <>
+                        {formatWhen(message.at, today)} · {message.channel}
+                        <span className="block text-sm text-foreground">
+                          {message.text}
+                        </span>
+                      </>
+                    }
+                  />
+                ))}
+              </Table>
+            </div>
           ) : (
             <p className="px-4 pb-4 text-soft">Nothing before this one.</p>
           )}
@@ -190,7 +221,7 @@ function CallLine({ client }: { client: Client }) {
   return (
     <>
       <span className="font-semibold text-foreground">
-        <PhoneIcon className="mr-1.5 inline size-4 align-[-3px]" aria-hidden />
+        <PhoneIcon className="mr-1 inline size-4 align-[-3px]" aria-hidden />
         {minutes <= 60
           ? `Call in ${minutes} minutes`
           : `Call ${formatWhen(at, today)}`}
@@ -202,24 +233,27 @@ function CallLine({ client }: { client: Client }) {
 
 /** One card for each app: the figure to know, then the records behind it. */
 function Everything({ client }: { client: Client }) {
-  const { viewer, isOpen } = useStudio()
+  const { viewer, moveOf, done } = useStudio()
   const theirs = <T extends { clientId: string | null }>(records: T[]) =>
     records.filter((record) => record.clientId === client.id)
 
   const work = theirs(projects)
   const active = work.filter((p) => p.stage !== "Delivered")
-  const bills = theirs(invoices)
-  const owed = bills.filter((i) => i.status === "Sent")
-  const overdue = owed.filter((i) => invoiceStatus(i) === "Overdue")
+  const bills = theirs(invoices).map((i) => ({
+    ...i,
+    now: invoiceStatus(i, done),
+  }))
+  const owed = bills.filter((i) => i.now === "Sent" || i.now === "Overdue")
+  const overdue = owed.filter((i) => i.now === "Overdue")
   const total = (list: { amount: number }[]) =>
     list.reduce((sum, { amount }) => sum + amount, 0)
   const pipeline = theirs(deals)
   const people = theirs(candidates)
 
-  const who = (record: {
-    id: string
-    move: { who: "us" | "client" | "candidate" } | null
-  }) => record.move && isOpen(record.id) && <WhoTag who={record.move.who} />
+  const who = ({ id }: { id: string }) => {
+    const move = moveOf(id)
+    return move && <WhoTag who={move.who} />
+  }
 
   const cards: {
     id: AppId
@@ -250,8 +284,14 @@ function Everything({ client }: { client: Client }) {
       rows: bills.map((i) => ({
         id: i.id,
         title: i.name,
-        detail: `${i.id} · ${formatMoney(i.amount)}${i.due ? ` · due ${formatDate(i.due)}` : ""}`,
-        end: <InvoiceTag status={invoiceStatus(i)} />,
+        detail: [
+          i.id,
+          formatMoney(i.amount),
+          payBy(i, i.now) && `due ${formatDate(payBy(i, i.now)!)}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        end: <InvoiceTag status={i.now} />,
       })),
     },
     {

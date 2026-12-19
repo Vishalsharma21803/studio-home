@@ -26,6 +26,8 @@ export type Person = { id: string; name: string; role: string }
 export type Message = {
   id: string
   from: "client" | "us"
+  /** They asked for something, so silence would leave them waiting. */
+  asks?: boolean
   name: string
   at: string
   channel: string
@@ -59,6 +61,8 @@ export type Invoice = {
   issued: string | null
   due: string | null
   move: Move | null
+  /** Once we have sent it, the next move is theirs. */
+  then?: Move
 }
 export type Candidate = {
   id: string

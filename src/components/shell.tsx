@@ -305,7 +305,7 @@ const Logo = () => (
 
 /** Home, then the app, then the client. */
 function useTrail(pathname: string) {
-  const [first, second] = pathname.split("/").filter(Boolean)
+  const [first, second, extra] = pathname.split("/").filter(Boolean)
   const trail = [{ to: "/", name: "Home" }]
   if (!first) return trail
   const name =
@@ -316,7 +316,9 @@ function useTrail(pathname: string) {
   if (second)
     trail.push({
       to: pathname,
-      name: client(second)?.name ?? "Page not found",
+      name:
+        (first === "clients" && !extra && client(second)?.name) ||
+        "Page not found",
     })
   return trail
 }

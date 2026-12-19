@@ -1,6 +1,5 @@
-import { useState } from "react"
 import { CircleCheckIcon, PhoneIcon } from "lucide-react"
-import { Link } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { MoveTable } from "@/components/move-table"
 import { PageHead } from "@/components/page-head"
 import { app } from "@/lib/apps"
@@ -23,7 +22,8 @@ import { Tabs } from "@/ui/tabs"
 
 export function Home() {
   const { viewer, moves, isOpen } = useStudio()
-  const [tab, setTab] = useState<string>("all")
+  const [params, setParams] = useSearchParams()
+  const tab = params.get("show")
   const call = callStartingSoon()
   const showCall = call && isOpen(`${call.id}-call`)
 
@@ -68,7 +68,7 @@ export function Home() {
       <Tabs
         label="Show work from"
         value={picked ?? "all"}
-        onChange={setTab}
+        onChange={(next) => setParams(next === "all" ? {} : { show: next })}
         options={[
           { value: "all", label: "All", count: todays.length },
           ...viewer.apps.map((id) => ({

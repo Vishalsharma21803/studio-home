@@ -16,6 +16,7 @@ import {
   inTheirApps,
   needsToday,
   onUs,
+  openMoves,
   withClient,
   type Viewer,
 } from "../src/lib/moves.ts"
@@ -99,4 +100,15 @@ test("dates, calls and overdue invoices", () => {
     overdue.map((i) => i.id),
     ["INV-118", "INV-115"]
   )
+})
+
+test("sending an invoice makes paying it the client's move", () => {
+  const before = openMoves([]).map((m) => m.id)
+  const after = openMoves(["INV-126"]).map((m) => m.id)
+  assert.ok(before.includes("INV-126") && !before.includes("INV-126-pay"))
+  assert.ok(!after.includes("INV-126") && after.includes("INV-126-pay"))
+  const draft = invoices.find((i) => i.id === "INV-126")!
+  assert.equal(invoiceStatus(draft), "Draft")
+  assert.equal(invoiceStatus(draft, ["INV-126"]), "Sent")
+  assert.equal(invoiceStatus(draft, ["INV-126", "INV-126-pay"]), "Paid")
 })

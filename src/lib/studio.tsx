@@ -6,13 +6,23 @@ import {
   type ReactNode,
 } from "react"
 import { VIEWERS } from "./apps"
-import { allMoves, type OpenMove, type Viewer } from "./moves"
+import { openMoves, type OpenMove, type Viewer } from "./moves"
 
 const KEY = "studio-home:viewer"
 
-/** `?as=dev` opens the two-app view directly, so it can be linked to. */
+/**
+ * `?as=dev` opens the two-app view directly, so it can be linked to. It is
+ * saved and then dropped from the address, so a refresh or a switch holds.
+ */
 function startingViewer() {
-  let id = new URLSearchParams(location.search).get("as")
+  const params = new URLSearchParams(location.search)
+  let id = params.get("as")
+  if (id) {
+    save(id)
+    params.delete("as")
+    const query = params.size ? `?${params}` : ""
+    history.replaceState(history.state, "", location.pathname + query)
+  }
   try {
     id ??= localStorage.getItem(KEY)
   } catch {
@@ -20,13 +30,25 @@ function startingViewer() {
   }
   return VIEWERS.find((viewer) => viewer.id === id) ?? VIEWERS[0]
 }
+function save(id: string) {
+  try {
+    localStorage.setItem(KEY, id)
+  } catch {
+    // The choice still applies to this visit.
+  }
+}
+// Runs before the router reads the address.
+const firstViewer = startingViewer()
 
 type Studio = {
   viewer: Viewer
   setViewer: (id: string) => void
-  /** Every move that is not marked done. */
+  /** Every move that is open now. */
   moves: OpenMove[]
+  /** The open move of one record, if it has one. */
+  moveOf: (record: string) => OpenMove | undefined
   isOpen: (id: string) => boolean
+  done: string[]
   /** The last one marked done, so it can be undone. */
   lastDone?: OpenMove
   markDone: (move: OpenMove) => void
@@ -37,23 +59,22 @@ type Studio = {
 const Context = createContext<Studio | null>(null)
 
 export function StudioProvider({ children }: { children: ReactNode }) {
-  const [viewer, setViewerState] = useState(startingViewer)
+  const [viewer, setViewerState] = useState(firstViewer)
   const [done, setDone] = useState<string[]>([])
   const [lastDone, setLastDone] = useState<OpenMove>()
 
-  const value = useMemo<Studio>(
-    () => ({
+  const value = useMemo<Studio>(() => {
+    const moves = openMoves(done)
+    return {
       viewer,
       setViewer: (id) => {
         setViewerState(VIEWERS.find((v) => v.id === id) ?? VIEWERS[0])
         setLastDone(undefined)
-        try {
-          localStorage.setItem(KEY, id)
-        } catch {
-          // The choice still applies to this visit.
-        }
+        save(id)
       },
-      moves: allMoves.filter((move) => !done.includes(move.id)),
+      moves,
+      moveOf: (record) => moves.find((move) => move.record === record),
+      done,
       isOpen: (id) => !done.includes(id),
       lastDone,
       markDone: (move) => {
@@ -65,9 +86,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         setLastDone(undefined)
       },
       dismiss: () => setLastDone(undefined),
-    }),
-    [viewer, done, lastDone]
-  )
+    }
+  }, [viewer, done, lastDone])
   return <Context value={value}>{children}</Context>
 }
 

@@ -25,6 +25,7 @@
       {
         "id": "MSG-58",
         "from": "client",
+        "asks": true,
         "name": "Rohan Iyer",
         "at": "2026-11-20T09:42",
         "channel": "Email",
@@ -101,6 +102,7 @@
       {
         "id": "MSG-51",
         "from": "client",
+        "asks": true,
         "name": "Vikram Shetty",
         "at": "2026-11-18T16:10",
         "channel": "WhatsApp",
@@ -145,6 +147,7 @@
       {
         "id": "MSG-47",
         "from": "client",
+        "asks": true,
         "name": "Sara Thomas",
         "at": "2026-11-17T14:15",
         "channel": "Email",
@@ -205,6 +208,7 @@
       {
         "id": "MSG-56",
         "from": "client",
+        "asks": true,
         "name": "Nisha Kapoor",
         "at": "2026-11-19T19:30",
         "channel": "Email",

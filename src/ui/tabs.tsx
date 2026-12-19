@@ -31,7 +31,7 @@ export function Tabs({
           <Primitive.Tab
             key={option.value}
             value={option.value}
-            className="-mb-px flex h-11 items-center gap-1.5 border-b-2 border-transparent px-3 font-semibold whitespace-nowrap text-soft outline-offset-[-2px] transition-colors hover:text-foreground data-active:border-brand data-active:text-foreground lg:h-10"
+            className="-mb-px flex h-11 items-center gap-2 border-b-2 border-transparent px-3 font-semibold whitespace-nowrap text-soft outline-offset-[-2px] transition-colors hover:text-foreground data-active:border-brand data-active:text-foreground lg:h-10"
           >
             {option.label}
             {option.count !== undefined && (

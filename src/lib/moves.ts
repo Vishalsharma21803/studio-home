@@ -17,6 +17,10 @@ export type AppId = "projects" | "clients" | "finance" | "hiring" | "sales"
 export type OpenMove = Move & {
   id: string
   app: AppId
+  /** The record it belongs to. */
+  record: string
+  /** Only starts once this other move is done. */
+  after?: string
   /** What it is about: a project, an invoice, a role. */
   about: string
   clientId: string | null
@@ -25,9 +29,9 @@ export type OpenMove = Move & {
 export const lastClientMessage = (client: Client) =>
   client.messages.find((message) => message.from === "client")
 
-/** The newest message is theirs, so they are waiting for an answer. */
+/** Their newest message asks for something and we have not answered. */
 export const needsReply = (client: Client) =>
-  client.messages[0]?.from === "client"
+  client.messages[0]?.from === "client" && Boolean(client.messages[0].asks)
 
 const callIsToday = (client: Client) => client.call?.at.slice(0, 10) === today
 
@@ -41,6 +45,7 @@ export const callStartingSoon = () =>
 
 function clientMoves(client: Client): OpenMove[] {
   const base = {
+    record: client.id,
     app: "clients" as const,
     clientId: client.id,
     who: "us" as const,
@@ -80,6 +85,7 @@ const from = <T extends Source>(
           {
             ...record.move,
             id: record.id,
+            record: record.id,
             app,
             about: about(record),
             clientId: record.clientId,
@@ -88,11 +94,26 @@ const from = <T extends Source>(
       : []
   )
 
-/** Every open move in the studio, most urgent first. */
+/** Every move in the studio, most urgent first. */
 export const allMoves: OpenMove[] = [
   ...from("projects", projects, (p) => p.name),
   ...clients.flatMap(clientMoves),
   ...from("finance", invoices, (i) => i.id),
+  ...invoices.flatMap((invoice): OpenMove[] =>
+    invoice.then
+      ? [
+          {
+            ...invoice.then,
+            id: `${invoice.id}-pay`,
+            record: invoice.id,
+            after: invoice.id,
+            app: "finance",
+            about: invoice.id,
+            clientId: invoice.clientId,
+          },
+        ]
+      : []
+  ),
   ...from("hiring", candidates, (c) => `${c.name}, ${c.role.toLowerCase()}`),
   ...from("sales", deals, (d) => d.name),
 ].sort(
@@ -101,6 +122,13 @@ export const allMoves: OpenMove[] = [
     (a.time ?? "99").localeCompare(b.time ?? "99") ||
     a.id.localeCompare(b.id)
 )
+
+/** What is open once these moves are done. */
+export const openMoves = (done: string[]) =>
+  allMoves.filter(
+    (move) =>
+      !done.includes(move.id) && (!move.after || done.includes(move.after))
+  )
 
 export type Viewer = {
   id: string

@@ -14,10 +14,9 @@ import {
   person,
   projects,
   today,
-  type Move,
 } from "@/lib/data"
 import { formatDate, formatMoney, formatWhen, plural } from "@/lib/format"
-import { invoiceStatus } from "@/lib/money"
+import { invoiceStatus, payBy } from "@/lib/money"
 import { inTheirApps, lastClientMessage, withClient } from "@/lib/moves"
 import { useStudio } from "@/lib/studio"
 import { Tag } from "@/ui/tag"
@@ -33,9 +32,11 @@ const clientName = (id: string | null) => client(id)?.name ?? ""
 const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0)
 
 function useWaitsOn() {
-  const { isOpen } = useStudio()
-  return (record: { id: string; move: Move | null }): RecordRow["waitsOn"] =>
-    record.move && isOpen(record.id) ? [record.move.who] : []
+  const { moveOf } = useStudio()
+  return ({ id }: { id: string }): RecordRow["waitsOn"] => {
+    const move = moveOf(id)
+    return move ? [move.who] : []
+  }
 }
 
 export function Projects() {
@@ -77,7 +78,7 @@ export function Projects() {
           </Tag>,
           person(p.lead).name,
           formatDate(p.delivery),
-          <NextMove id={p.id} move={p.move} />,
+          <NextMove id={p.id} />,
         ],
       }))}
     />
@@ -169,13 +170,15 @@ export function Clients() {
 
 export function Finance() {
   const waitsOn = useWaitsOn()
-  const sent = invoices.filter((i) => i.status === "Sent")
-  const overdue = sent.filter((i) => invoiceStatus(i) === "Overdue")
+  const { done } = useStudio()
+  const bills = invoices.map((i) => ({ ...i, now: invoiceStatus(i, done) }))
+  const overdue = bills.filter((i) => i.now === "Overdue")
+  const owed = [...overdue, ...bills.filter((i) => i.now === "Sent")]
   return (
     <RecordsPage
       id="finance"
       them="client"
-      summary={`${formatMoney(sum(sent.map((i) => i.amount)))} owed to us, ${formatMoney(sum(overdue.map((i) => i.amount)))} of it overdue.`}
+      summary={`${formatMoney(sum(owed.map((i) => i.amount)))} owed to us, ${formatMoney(sum(overdue.map((i) => i.amount)))} of it overdue.`}
       placeholder="Invoice, client or ID"
       columns={[
         { label: "Invoice" },
@@ -185,8 +188,9 @@ export function Finance() {
         { label: "Pay by", className: WIDE },
         MOVE,
       ]}
-      rows={invoices.map((i) => {
-        const status = invoiceStatus(i)
+      rows={bills.map((i) => {
+        const status = i.now
+        const due = payBy(i, status)
         return {
           id: i.id,
           title: i.name,
@@ -206,12 +210,8 @@ export function Finance() {
             <ClientLink id={i.clientId} />,
             <span className="tabular-nums">{formatMoney(i.amount)}</span>,
             <InvoiceTag status={status} />,
-            i.due ? (
-              formatDate(i.due)
-            ) : (
-              <span className="text-soft">Not sent</span>
-            ),
-            <NextMove id={i.id} move={i.move} />,
+            due ? formatDate(due) : <span className="text-soft">Not sent</span>,
+            <NextMove id={i.id} />,
           ],
         }
       })}
@@ -256,7 +256,7 @@ export function Hiring() {
           <ClientLink id={c.clientId} />,
           <Tag tone={c.stage === "Hired" ? "good" : "neutral"}>{c.stage}</Tag>,
           formatDate(c.applied),
-          <NextMove id={c.id} move={c.move} />,
+          <NextMove id={c.id} />,
         ],
       }))}
     />
@@ -300,7 +300,7 @@ export function Sales() {
           <span className="tabular-nums">{formatMoney(d.value)}</span>,
           <Tag tone={d.stage === "Won" ? "good" : "neutral"}>{d.stage}</Tag>,
           person(d.owner).name,
-          <NextMove id={d.id} move={d.move} />,
+          <NextMove id={d.id} />,
         ],
       }))}
     />

@@ -77,6 +77,74 @@ test("marking done removes it, undo brings it back", async ({ page }) => {
   await expect(us).toHaveCount(3)
 })
 
+test("an invoice moves on when its step is done", async ({ page }) => {
+  await page.goto("/clients/oakline")
+  await page.getByRole("button", { name: /^Done: Resend the invoice/ }).click()
+  // Sent again, so now the client has to pay, and it is still overdue.
+  await expect(region(page, "Waiting on the client")).toContainText(
+    "Pay the catalogue shoot invoice"
+  )
+  await page.getByRole("button", { name: /^Got it: Pay the catalogue/ }).click()
+  await expect(region(page, "Money")).toContainText("Nothing owed")
+  await expect(region(page, "Money")).toContainText("Paid")
+  await apps(page).filter({ hasText: "Finance" }).click()
+  await expect(page.getByText("₹12,95,000 owed to us")).toBeVisible()
+})
+
+test("after Done, the keyboard stays in the list", async ({ page }) => {
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Done: Send Zoya the interview feedback" })
+    .press("Enter")
+  await expect(
+    page.getByRole("button", { name: /^Done: Resend the invoice/ })
+  ).toBeFocused()
+})
+
+test("a link to the two-app view survives a refresh and a switch", async ({
+  page,
+}) => {
+  await page.goto("/?as=dev")
+  await apps(page).filter({ hasText: "Projects" }).click()
+  await page.reload()
+  await expect(apps(page).filter({ hasText: "Finance" })).toHaveCount(0)
+  await page.goto("/finance?as=dev")
+  await page.getByRole("button", { name: "View as Meera" }).click()
+  await page.reload()
+  await expect(heading(page, "Finance")).toBeVisible()
+  await expect(page.getByRole("searchbox")).toBeVisible()
+})
+
+test("Back restores a search and the tab on Home", async ({ page }) => {
+  await page.goto("/projects")
+  await page.getByRole("searchbox").pressSequentially("oakline")
+  await expect(page).toHaveURL(/q=oakline/)
+  await apps(page).filter({ hasText: "Projects" }).click()
+  await expect(page.getByRole("searchbox")).toHaveValue("")
+  await page.goBack()
+  await expect(page.getByRole("searchbox")).toHaveValue("oakline")
+  await expect(page.locator("tbody tr")).toHaveCount(2)
+  await page.goto("/")
+  await page.getByRole("tab", { name: /Finance/ }).click()
+  await page.getByRole("link", { name: /^Resend the invoice/ }).click()
+  await page.goBack()
+  await expect(page.getByRole("tab", { name: /Finance/ })).toHaveAttribute(
+    "aria-selected",
+    "true"
+  )
+})
+
+test("a promise from the client does not count as our turn", async ({
+  page,
+}) => {
+  await page.goto("/clients/fernway")
+  await expect(page.getByText("Needs an answer")).toHaveCount(0)
+  await page.goto("/clients/marigold")
+  await expect(page.getByText("Needs an answer")).toBeVisible()
+  await page.goto("/clients/pulse")
+  await expect(page.getByText("We answered:")).toBeVisible()
+})
+
 test("the last client message is on screen without scrolling", async ({
   page,
 }) => {
@@ -104,6 +172,9 @@ test("who we wait on is clear on the first screen of the client page", async ({
   const title = (box: typeof us) => box.getByRole("heading", { level: 2 })
   await expect(title(us)).toBeInViewport({ ratio: 1 })
   await expect(title(them)).toBeInViewport({ ratio: 1 })
+  // Not hidden behind the bottom bar either.
+  const box = await title(them).boundingBox()
+  expect(box!.y + box!.height).toBeLessThan(isPhone() ? 780 : 800)
   await expect(us.locator("tbody tr")).toHaveCount(2)
   await expect(them.locator("tbody tr")).toHaveCount(4)
   for (const name of ["Projects", "Money", "Sales", "Hiring for them"])

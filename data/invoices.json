@@ -67,6 +67,12 @@
       "what": "Send the room tour reels invoice",
       "owner": "omar",
       "due": "2026-11-20"
+    },
+    "then": {
+      "who": "client",
+      "what": "Pay the room tour reels invoice",
+      "owner": "omar",
+      "due": "2026-12-04"
     }
   },
   {
@@ -82,6 +88,12 @@
       "what": "Resend the invoice with the PO number",
       "owner": "omar",
       "due": "2026-11-19"
+    },
+    "then": {
+      "who": "client",
+      "what": "Pay the catalogue shoot invoice",
+      "owner": "omar",
+      "due": "2026-11-27"
     }
   },
   {

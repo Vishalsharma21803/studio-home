@@ -66,6 +66,7 @@ const SPACE = [
   [16, "Inside cards, between cards on a phone"],
   [20, "Between cards on a laptop"],
   [24, "Page edges"],
+  [32, "Around an empty state"],
 ] as const
 
 export function DesignSystem() {
@@ -75,7 +76,8 @@ export function DesignSystem() {
   return (
     <>
       <PageHead title="Design system">
-        Every screen in Studio Home is built from this page. Shown in the{" "}
+        Every page in Studio Home is built from these parts. The menu and header
+        use the same colours, type and spacing. Shown in the{" "}
         {dark ? "dark" : "light"} theme.
       </PageHead>
 

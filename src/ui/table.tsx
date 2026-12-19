@@ -60,7 +60,7 @@ export function Row({
     <tr className="border-t transition-colors first:border-t-0 hover:bg-muted/40">
       <th
         scope="row"
-        className="px-2 py-2.5 pl-4 text-left align-middle font-normal last:pr-4"
+        className="px-2 py-3 pl-4 text-left align-middle font-normal last:pr-4"
       >
         <span className="block font-semibold">{title}</span>
         {detail && <span className="block text-xs text-soft">{detail}</span>}
@@ -77,7 +77,7 @@ export const Cell = ({
   className?: string
   children: ReactNode
 }) => (
-  <td className={cn("px-2 py-2.5 align-middle last:pr-4", className)}>
+  <td className={cn("px-2 py-3 align-middle last:pr-4", className)}>
     {children}
   </td>
 )

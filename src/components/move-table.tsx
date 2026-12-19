@@ -90,7 +90,17 @@ export function MoveTable({
                   variant="outline"
                   size="small"
                   aria-label={`${onUs(move) ? "Done" : "Got it"}: ${move.what}`}
-                  onClick={() => markDone(move)}
+                  onClick={(e) => {
+                    // This row goes away, so hand the focus to its neighbour.
+                    const row = e.currentTarget.closest("tr")
+                    const near =
+                      row?.nextElementSibling ?? row?.previousElementSibling
+                    const next =
+                      near?.querySelector("button") ??
+                      document.getElementById("content")
+                    next?.focus({ preventScroll: true })
+                    markDone(move)
+                  }}
                 >
                   <CheckIcon aria-hidden />
                   {onUs(move) ? "Done" : "Got it"}

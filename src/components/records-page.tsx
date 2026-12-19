@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react"
 import { SearchIcon, SearchXIcon } from "lucide-react"
-import { Link, useLocation, useSearchParams } from "react-router"
+import { Link, useNavigationType, useSearchParams } from "react-router"
 import { app } from "@/lib/apps"
-import { client, type Move, type Who } from "@/lib/data"
+import { client, type Who } from "@/lib/data"
 import type { AppId } from "@/lib/moves"
 import { useStudio } from "@/lib/studio"
 import { NoAccess } from "@/pages/not-found"
@@ -48,7 +48,7 @@ export function RecordsPage({
   const urlQuery = params.get("q") ?? ""
   // The address follows the search box a moment later. Keeping the text here
   // means fast typing never loses a letter.
-  const typed = useLocation().state === "typed"
+  const typed = useNavigationType() === "REPLACE"
   const [query, setQuery] = useState(urlQuery)
   const [seen, setSeen] = useState(urlQuery)
   if (urlQuery !== seen) {
@@ -67,7 +67,7 @@ export function RecordsPage({
         else next.delete(key)
         return next
       },
-      key === "q" ? { replace: true, state: "typed" } : undefined
+      key === "q" ? { replace: true } : undefined
     )
 
   const words = query.toLowerCase().split(/\s+/)
@@ -164,10 +164,9 @@ export function RecordsPage({
 }
 
 /** The last column of every app: whose move it is, what, and by when. */
-export function NextMove({ id, move }: { id: string; move: Move | null }) {
-  const { isOpen } = useStudio()
-  if (!move || !isOpen(id))
-    return <span className="text-soft">Nothing open</span>
+export function NextMove({ id }: { id: string }) {
+  const move = useStudio().moveOf(id)
+  if (!move) return <span className="text-soft">Nothing open</span>
   return (
     <div className="grid justify-items-start gap-1">
       <span className="flex flex-wrap gap-1">
