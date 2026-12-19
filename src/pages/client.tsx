@@ -79,6 +79,12 @@ function Brief({ client }: { client: Client }) {
         <CallLine client={client} />
       </PageHead>
 
+      {/* The two lists stack on a phone, so both totals are said up front. */}
+      <p data-totals className="flex flex-wrap gap-2 @3xl:hidden">
+        <Tag tone="us">Waiting on us: {us.length}</Tag>
+        <Tag tone="client">Waiting on client: {them.length}</Tag>
+      </p>
+
       <Card className="shrink-0">
         {last ? (
           <div className="grid gap-2">

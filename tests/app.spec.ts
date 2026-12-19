@@ -181,6 +181,36 @@ test("who we wait on is clear on the first screen of the client page", async ({
     await expect(region(page, name).locator("tbody tr").first()).toBeVisible()
 })
 
+test("small phones show the message and both totals without scrolling", async ({
+  page,
+}) => {
+  test.skip(!isPhone(), "phones only")
+  for (const [width, height] of [
+    [360, 640],
+    [375, 667],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    for (const id of [
+      "marigold",
+      "tidewater",
+      "oakline",
+      "pulse",
+      "fernway",
+      "lumen",
+    ]) {
+      await page.goto(`/clients/${id}`)
+      for (const part of [
+        page.locator("[data-totals]"),
+        page.locator("blockquote"),
+      ]) {
+        const box = await part.boundingBox()
+        expect(box!.y + box!.height).toBeLessThanOrEqual(height - 64)
+      }
+    }
+  }
+})
+
 test("home leads to the client page for the call", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("link", { name: "Get ready for the call" }).click()
