@@ -1,0 +1,67 @@
+[
+  {
+    "id": "DEAL-41",
+    "name": "2027 content retainer",
+    "clientId": "marigold",
+    "value": 1800000,
+    "stage": "Proposal",
+    "owner": "kabir",
+    "move": {
+      "who": "client",
+      "what": "Agree the retainer scope",
+      "owner": "kabir",
+      "due": "2026-11-25"
+    }
+  },
+  {
+    "id": "DEAL-44",
+    "name": "Spa launch campaign",
+    "clientId": "tidewater",
+    "value": 650000,
+    "stage": "Lead",
+    "owner": "kabir",
+    "move": {
+      "who": "us",
+      "what": "Send the spa campaign proposal",
+      "owner": "kabir",
+      "due": "2026-11-20"
+    }
+  },
+  {
+    "id": "DEAL-38",
+    "name": "Store opening films",
+    "clientId": "oakline",
+    "value": 920000,
+    "stage": "Contract",
+    "owner": "kabir",
+    "move": {
+      "who": "client",
+      "what": "Sign the store films contract",
+      "owner": "kabir",
+      "due": "2026-11-20"
+    }
+  },
+  {
+    "id": "DEAL-45",
+    "name": "Spring range film",
+    "clientId": "lumen",
+    "value": 720000,
+    "stage": "Lead",
+    "owner": "kabir",
+    "move": {
+      "who": "us",
+      "what": "Book the first meeting",
+      "owner": "kabir",
+      "due": "2026-11-23"
+    }
+  },
+  {
+    "id": "DEAL-35",
+    "name": "Admissions film",
+    "clientId": "fernway",
+    "value": 800000,
+    "stage": "Won",
+    "owner": "asha",
+    "move": null
+  }
+]

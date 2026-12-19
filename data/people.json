@@ -1,0 +1,11 @@
+{
+  "now": "2026-11-20T10:00",
+  "team": [
+    { "id": "meera", "name": "Meera Rao", "role": "Studio head" },
+    { "id": "dev", "name": "Dev Malhotra", "role": "Editor" },
+    { "id": "asha", "name": "Asha Pillai", "role": "Producer" },
+    { "id": "kabir", "name": "Kabir Sethi", "role": "Account manager" },
+    { "id": "lina", "name": "Lina Dsouza", "role": "Designer" },
+    { "id": "omar", "name": "Omar Khan", "role": "Finance" }
+  ]
+}

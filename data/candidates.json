@@ -1,0 +1,82 @@
+[
+  {
+    "id": "CAN-20",
+    "name": "Zoya Khan",
+    "role": "Motion designer",
+    "clientId": "marigold",
+    "stage": "Interview",
+    "applied": "2026-11-06",
+    "move": {
+      "who": "us",
+      "what": "Send Zoya the interview feedback",
+      "owner": "lina",
+      "due": "2026-11-18"
+    }
+  },
+  {
+    "id": "CAN-21",
+    "name": "Ishaan Roy",
+    "role": "Motion designer",
+    "clientId": "marigold",
+    "stage": "Interview",
+    "applied": "2026-11-10",
+    "move": {
+      "who": "us",
+      "what": "Interview Ishaan Roy",
+      "owner": "lina",
+      "due": "2026-11-20",
+      "time": "15:00"
+    }
+  },
+  {
+    "id": "CAN-22",
+    "name": "Tara Menon",
+    "role": "Video editor",
+    "clientId": "tidewater",
+    "stage": "Test",
+    "applied": "2026-11-09",
+    "move": {
+      "who": "candidate",
+      "what": "Send the test edit",
+      "owner": "asha",
+      "due": "2026-11-19"
+    }
+  },
+  {
+    "id": "CAN-23",
+    "name": "Farah Ali",
+    "role": "Video editor",
+    "clientId": "tidewater",
+    "stage": "Applied",
+    "applied": "2026-11-18",
+    "move": {
+      "who": "us",
+      "what": "Review Farah's portfolio",
+      "owner": "asha",
+      "due": "2026-11-24"
+    }
+  },
+  {
+    "id": "CAN-24",
+    "name": "Neel Gupta",
+    "role": "Producer",
+    "clientId": null,
+    "stage": "Offer",
+    "applied": "2026-10-28",
+    "move": {
+      "who": "candidate",
+      "what": "Sign the offer letter",
+      "owner": "meera",
+      "due": "2026-11-20"
+    }
+  },
+  {
+    "id": "CAN-19",
+    "name": "Priya Das",
+    "role": "Producer",
+    "clientId": null,
+    "stage": "Hired",
+    "applied": "2026-10-12",
+    "move": null
+  }
+]

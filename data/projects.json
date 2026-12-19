@@ -1,0 +1,137 @@
+[
+  {
+    "id": "PRJ-301",
+    "name": "Winter blend launch film",
+    "clientId": "marigold",
+    "stage": "In review",
+    "lead": "dev",
+    "delivery": "2026-11-27",
+    "move": {
+      "who": "us",
+      "what": "Re-cut the tea pour shot and end card",
+      "owner": "dev",
+      "due": "2026-11-20"
+    }
+  },
+  {
+    "id": "PRJ-302",
+    "name": "Launch film social cuts",
+    "clientId": "marigold",
+    "stage": "Blocked",
+    "lead": "dev",
+    "delivery": "2026-12-01",
+    "move": {
+      "who": "client",
+      "what": "Send the new logo file",
+      "owner": "dev",
+      "due": "2026-11-18"
+    }
+  },
+  {
+    "id": "PRJ-303",
+    "name": "Gift box photo shoot",
+    "clientId": "marigold",
+    "stage": "In progress",
+    "lead": "asha",
+    "delivery": "2026-12-08",
+    "move": {
+      "who": "us",
+      "what": "Confirm the studio booking",
+      "owner": "asha",
+      "due": "2026-11-24"
+    }
+  },
+  {
+    "id": "PRJ-304",
+    "name": "Goa property film",
+    "clientId": "tidewater",
+    "stage": "Blocked",
+    "lead": "asha",
+    "delivery": "2026-12-18",
+    "move": {
+      "who": "client",
+      "what": "Approve the shoot dates",
+      "owner": "asha",
+      "due": "2026-11-19"
+    }
+  },
+  {
+    "id": "PRJ-305",
+    "name": "Room tour reels",
+    "clientId": "tidewater",
+    "stage": "In progress",
+    "lead": "dev",
+    "delivery": "2026-11-25",
+    "move": {
+      "who": "us",
+      "what": "Send the first three reels",
+      "owner": "dev",
+      "due": "2026-11-19"
+    }
+  },
+  {
+    "id": "PRJ-306",
+    "name": "Catalogue shoot",
+    "clientId": "oakline",
+    "stage": "Delivered",
+    "lead": "asha",
+    "delivery": "2026-10-30",
+    "move": null
+  },
+  {
+    "id": "PRJ-307",
+    "name": "Website hero film",
+    "clientId": "oakline",
+    "stage": "In progress",
+    "lead": "lina",
+    "delivery": "2026-12-10",
+    "move": {
+      "who": "us",
+      "what": "Share the storyboard",
+      "owner": "lina",
+      "due": "2026-11-26"
+    }
+  },
+  {
+    "id": "PRJ-308",
+    "name": "January challenge ads",
+    "clientId": "pulse",
+    "stage": "Not started",
+    "lead": "asha",
+    "delivery": "2027-01-04",
+    "move": {
+      "who": "client",
+      "what": "Send the offer details",
+      "owner": "asha",
+      "due": "2026-11-23"
+    }
+  },
+  {
+    "id": "PRJ-309",
+    "name": "Trainer profile videos",
+    "clientId": "pulse",
+    "stage": "In progress",
+    "lead": "dev",
+    "delivery": "2026-11-20",
+    "move": {
+      "who": "us",
+      "what": "Grade and export the last four videos",
+      "owner": "dev",
+      "due": "2026-11-20"
+    }
+  },
+  {
+    "id": "PRJ-310",
+    "name": "Admissions film",
+    "clientId": "fernway",
+    "stage": "In review",
+    "lead": "asha",
+    "delivery": "2026-12-15",
+    "move": {
+      "who": "client",
+      "what": "Approve the final script",
+      "owner": "asha",
+      "due": "2026-11-20"
+    }
+  }
+]
