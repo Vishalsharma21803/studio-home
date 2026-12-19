@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/hanken-grotesk";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale. Nothing else is used. */
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 30px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 36px;
+
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-foreground: var(--foreground);
+  --color-soft: var(--soft);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-us: var(--us);
+  --color-us-tint: var(--us-tint);
+  --color-client: var(--client);
+  --color-client-tint: var(--client-tint);
+  --color-late: var(--late);
+  --color-late-tint: var(--late-tint);
+  --color-good: var(--good);
+  --color-good-tint: var(--good-tint);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Pine green is the product. Orange is us, blue is the client, red is late. */
+:root {
+  color-scheme: light;
+  --background: #f2f5f3;
+  --card: #ffffff;
+  --muted: #e7ecea;
+  --border: #d8dfdb;
+  --input: #aab6b0;
+  --foreground: #15201c;
+  --soft: #51605a;
+  --ring: #14534a;
+  --brand: #14534a;
+  --brand-foreground: #ffffff;
+  --sidebar: #11332e;
+  --sidebar-active: #21504a;
+  --sidebar-foreground: #cfe0da;
+
+  --us: #95440a;
+  --us-tint: #fde8d0;
+  --client: #17528f;
+  --client-tint: #dceafa;
+  --late: #ad231c;
+  --late-tint: #fbe3e0;
+  --good: #20643b;
+  --good-tint: #dcf0e2;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0d1412;
+  --card: #151e1b;
+  --muted: #222d29;
+  --border: #2a3632;
+  --input: #4a5a54;
+  --foreground: #e8eeeb;
+  --soft: #a2b1aa;
+  --ring: #7fc9b5;
+  --brand: #7fc9b5;
+  --brand-foreground: #0b2620;
+  --sidebar: #0a211c;
+  --sidebar-active: #1b423b;
+  --sidebar-foreground: #bcd1ca;
+
+  --us: #f9b572;
+  --us-tint: #3b2610;
+  --client: #a0c8f7;
+  --client-tint: #152d48;
+  --late: #ffa198;
+  --late-tint: #431c19;
+  --good: #93d7a8;
+  --good-tint: #163422;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    background: var(--background);
+    scroll-padding-block: 72px;
+  }
+  body {
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-foreground);
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
