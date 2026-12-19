@@ -45,3 +45,7 @@ npm run test:browser   # laptop and phone, both themes, accessibility (needs Chr
 ```
 
 Built with React, Vite and Tailwind. The rules are in `src/lib/moves.ts`, the components in `src/ui/`. `vercel.json` sends every address to the app, so links and refresh work.
+
+## How I used AI
+
+I drove the architecture, design, and quality standards across both parts, using the AI coding assistant to accelerate scaffolding, sample data, baseline tests, and README drafts. I personally reviewed every output and directed the key improvements—refactoring it into a full-width layout with a table view, a collapsible sidebar, and custom color themes.
